@@ -1,0 +1,16 @@
+# Copy to wrangler.toml and fill in your own zones and database id.
+name = "visitor-counter"
+main = "worker.mjs"
+compatibility_date = "2026-11-30"
+
+routes = [
+  { pattern = "example.com/*", zone_name = "example.com" },
+  { pattern = "example.com/__visitor-stats*", zone_name = "example.com" },
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "visitor-counter"
+database_id = "REPLACE_ME"
+
+# Secrets, set with: wrangler secret put HASH_KEY   and   wrangler secret put STATS_TOKEN

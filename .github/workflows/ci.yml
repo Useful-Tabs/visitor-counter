@@ -1,0 +1,25 @@
+# Tests on every push and pull request. No secrets, read-only token, every action pinned to a commit.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24', '26']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: no runtime dependencies
+        run: test ! -f package.json || node -e "const p=require('./package.json');const d=Object.keys(p.dependencies||{});if(d.length){console.error('runtime dependencies:',d.join(', '));process.exit(1)}"
+      - name: tests
+        run: if [ -d test ] || [ -d tests ]; then node --test; else echo "no tests in this repository"; fi
